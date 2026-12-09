@@ -10,5 +10,15 @@ resource "azurerm_dashboard_grafana_managed_private_endpoint" "dashboard_grafana
   private_link_service_url     = each.value.private_link_service_url
   request_message              = each.value.request_message
   tags                         = each.value.tags
+
+  dynamic "timeouts" {
+    for_each = each.value.timeouts != null ? [each.value.timeouts] : []
+    content {
+      create = timeouts.value.create
+      delete = timeouts.value.delete
+      read   = timeouts.value.read
+      update = timeouts.value.update
+    }
+  }
 }
 
