@@ -47,10 +47,34 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.dashboard_grafana_managed_private_endpoints : (
+        length(trimspace(v.location)) > 0
+      )
+    ])
+    error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.dashboard_grafana_managed_private_endpoints : (
         v.tags == null || (length(v.tags) <= 50)
       )
     ])
     error_message = "[from tags.Validate: invalid when len(value) > 50]"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.dashboard_grafana_managed_private_endpoints : (
+        can(regex("^(/[^/]+/[^/]+)+$", v.grafana_id))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.dashboard_grafana_managed_private_endpoints : (
+        can(regex("^(/[^/]+/[^/]+)+$", v.private_link_resource_id))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
   }
   validation {
     condition = alltrue([
@@ -76,6 +100,6 @@ EOT
     ])
     error_message = "The URL must contain at least 3 parts separated by dots, containing only alphanumeric characters and hyphens"
   }
-  # Note: 8 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 3 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
